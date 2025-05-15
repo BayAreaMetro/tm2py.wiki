@@ -18,48 +18,63 @@ This guide shows you how to collect a full model run’s worth of CPU, memory, d
 
 1. Click **Add…** and select the following counters:
 
-   ### CPU & Kernel  
-   - **Processor → % Processor Time → _Total**  
-   - **Processor → % Privileged Time → _Total**  
-   - **System → Processor Queue Length**  
-   - **Processor → % DPC Time → _Total**  
-   - **Processor → % Interrupt Time → _Total**  
-   - **System → Context Switches/sec**  
+   **CPU & Kernel**  
+   - Processor → % DPC Time → _Total  
+   - Processor → % Interrupt Time → _Total  
+   - Processor → % Processor Time → _Total  
+   - Processor → % Privileged Time → _Total  
+   - System → Context Switches/sec  
+   - System → Processor Queue Length  
 
-   ### Memory & Paging  
-   - **Memory → Available MBytes**  
-   - **Memory → Page Faults/sec**  
-   - **Memory → Pages/sec**  
-   - **Paging File → % Usage → _Total**  
+   **Memory & Paging**  
+   - Memory → Available MBytes  
+   - Memory → Page Faults/sec  
+   - Memory → Pages/sec  
+   - Paging File → % Usage → _Total  
 
-   ### Disk I/O Depth & Latency  
-   - **PhysicalDisk → Disk Read Bytes/sec → _Total**  
-   - **PhysicalDisk → Disk Write Bytes/sec → _Total**  
-   - **LogicalDisk → Current Disk Queue Length → _Total**  
-   - **LogicalDisk → Avg. Disk Queue Length → _Total**  
-   - **PhysicalDisk → % Disk Time → _Total**  
-   - **PhysicalDisk → Avg. Disk sec/Transfer → _Total**  
+   **Disk I/O**  
+   - LogicalDisk → Avg. Disk Queue Length → _Total  
+   - LogicalDisk → Current Disk Queue Length → _Total  
+   - PhysicalDisk → % Disk Time → _Total  
+   - PhysicalDisk → Avg. Disk sec/Transfer → _Total  
+   - PhysicalDisk → Disk Read Bytes/sec → _Total  
+   - PhysicalDisk → Disk Write Bytes/sec → _Total  
 
-   ### Network Health  
-   - **Network Interface → Bytes Total/sec → (your adapter)**  
-   - **Network Interface → Output Queue Length → (your adapter)**  
-   - **Network Interface → Packets Outbound Errors → (your adapter)**  
-   - **Network Interface → Packets Received Errors → (your adapter)**  
+   **Network**  
+   - Network Interface → Bytes Total/sec → *(your adapter)*  
+   - Network Interface → Output Queue Length → *(your adapter)*  
+   - Network Interface → Packets Outbound Errors → *(your adapter)*  
+   - Network Interface → Packets Received Errors → *(your adapter)*  
 
-   ### Process-Level Diagnostics  
-   *(Add a Data Collector for your model process, e.g. `python.exe`)*  
-   - **Process → % Processor Time → python**  
-   - **Process → Private Bytes → python**  
-   - **Process → Working Set → python**  
-   - **Process → Thread Count → python**  
-   - **Process → Handle Count → python**  
-   - **Process → IO Data Bytes/sec → python**  
+   **Process-Level (e.g. `python.exe`)**  
+   - Process → % Processor Time → python  
+   - Process → Handle Count → python  
+   - Process → IO Data Bytes/sec → python  
+   - Process → Private Bytes → python  
+   - Process → Thread Count → python  
+   - Process → Working Set → python  
 
-   ### Capacity & Safety Nets  
-   - **LogicalDisk → % Free Space → (drive)**  
-   - **System → System Calls/sec**
+   **Safety Nets**  
+   - LogicalDisk → % Free Space → (drive)  
+   - System → System Calls/sec  
 
-2. Set **Sample interval** (e.g. `30 seconds` or `60 seconds`), click **OK → Next**.
+2. **Trace Data (ETW Providers)**  
+   Switch to the **Trace Data** tab and click **Add…**, then pick these providers:
+
+   - Microsoft-Windows-Kernel-Context  
+   - Microsoft-Windows-Kernel-DPC  
+   - Microsoft-Windows-Kernel-Disk  
+   - Microsoft-Windows-Kernel-File  
+   - Microsoft-Windows-Kernel-Interrupt  
+   - Microsoft-Windows-Kernel-Memory  
+   - Microsoft-Windows-Kernel-Network  
+   - Microsoft-Windows-Kernel-Power  
+   - Microsoft-Windows-Kernel-Process  
+   - Microsoft-Windows-Kernel-Thread  
+
+   *(Optionally add user-mode providers like `Microsoft-Windows-WinINet`, `Microsoft-Windows-WindowsHTTPAPI`, or the `Python` ETW provider.)*  
+
+3. Set your **Sample interval** to 30 seconds, click **OK → Next** to continue.  
 
 ---
 
