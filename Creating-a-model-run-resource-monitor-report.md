@@ -1,10 +1,9 @@
 # Model Run Monitoring with Windows Performance Monitor (Phased Testing)
 
-This guide walks you through a three-phase approach—start lean, then expand—to collect CPU, memory, disk, network, and trace-level metrics for your travel model runs. Adjust intervals and duration as needed.
 
 ---
 
-## 1. Create a Data Collector Set
+## Create a Data Collector Set
 
 1. Press **Win + R**, type `perfmon`, and press **Enter**.  
 2. In the left pane, expand **Data Collector Sets → User Defined**.  
