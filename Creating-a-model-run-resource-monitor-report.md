@@ -119,6 +119,29 @@ This guide shows you how to collect a full model run’s worth of CPU, memory, d
 
 ---
 
+
+
+## 7. Verifying Your Data Collector Set
+
+Once you’ve started your collector, use these checks to confirm it’s capturing exactly what you expect:
+
+1. **Check “Status” in PerfMon**  
+   - In the left pane, expand **Data Collector Sets → User Defined**.  
+   - Find your set (e.g. `TravelModelMonitor`), and make sure its icon shows a green ▶️ (running).  
+   - Right-click → **Status** to see “Running” with start time and sample interval countdown.
+
+2. **View Live Data in the Performance Monitor Pane**  
+   - Click **Performance Monitor** in the left tree.  
+   - Click the green ➕ toolbar button and add a few of your key counters (e.g. `% Processor Time`, `Available MBytes`, `Disk Read Bytes/sec`).  
+   - Verify you see real-time traces advancing. If they’re locked at zero or flat, your set may not include the right instance or your sample interval is too long.
+
+3. **Inspect the Output Folder**  
+   - Navigate to your log directory (e.g. `C:\PerfLogs\TravelModelMonitor`).  
+   - Confirm a `.blg` or `.csv` file is being created and its size is growing over time.  
+   - Open the latest CSV in a text editor or Excel—ensure you see timestamp rows and your chosen counter columns.
+
+
+
 ## Optional: Command-Line Collection with `logman`
 
 Script everything in PowerShell or CMD:
@@ -165,25 +188,6 @@ logman start "TravelModelLog"
 
 # 3. Stop collection
 logman stop "TravelModelLog"
-
-## 7. Verifying Your Data Collector Set
-
-Once you’ve started your collector, use these checks to confirm it’s capturing exactly what you expect:
-
-1. **Check “Status” in PerfMon**  
-   - In the left pane, expand **Data Collector Sets → User Defined**.  
-   - Find your set (e.g. `TravelModelMonitor`), and make sure its icon shows a green ▶️ (running).  
-   - Right-click → **Status** to see “Running” with start time and sample interval countdown.
-
-2. **View Live Data in the Performance Monitor Pane**  
-   - Click **Performance Monitor** in the left tree.  
-   - Click the green ➕ toolbar button and add a few of your key counters (e.g. `% Processor Time`, `Available MBytes`, `Disk Read Bytes/sec`).  
-   - Verify you see real-time traces advancing. If they’re locked at zero or flat, your set may not include the right instance or your sample interval is too long.
-
-3. **Inspect the Output Folder**  
-   - Navigate to your log directory (e.g. `C:\PerfLogs\TravelModelMonitor`).  
-   - Confirm a `.blg` or `.csv` file is being created and its size is growing over time.  
-   - Open the latest CSV in a text editor or Excel—ensure you see timestamp rows and your chosen counter columns.
 
 4. **Use `logman` to Query Running Sets**  
    ```powershell
