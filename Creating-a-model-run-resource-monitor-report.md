@@ -13,18 +13,18 @@
 
 ---
 
- Baseline Performance Counters
+ ## Baseline Performance Counters
 
-- **Processor(_Total) → % Processor Time** :contentReference[oaicite:0]{index=0}  
-- **System → Processor Queue Length** :contentReference[oaicite:1]{index=1}  
-- **System → Context Switches/sec** :contentReference[oaicite:2]{index=2}  
-- **Memory → Available MBytes** :contentReference[oaicite:3]{index=3}  
-- **Memory → Pages/sec** :contentReference[oaicite:4]{index=4}  
-- **Paging File(_Total) → % Usage** :contentReference[oaicite:5]{index=5}  
-- **PhysicalDisk(_Total) → Avg. Disk sec/Read** :contentReference[oaicite:6]{index=6}  
-- **PhysicalDisk(_Total) → Avg. Disk sec/Write** :contentReference[oaicite:7]{index=7}  
-- **PhysicalDisk(_Total) → Current Disk Queue Length** :contentReference[oaicite:8]{index=8}  
-- **Network Interface(*) → Bytes Total/sec** :contentReference[oaicite:9]{index=9}  
+- **Processor(_Total) → % Processor Time**  
+- **System → Processor Queue Length**  
+- **System → Context Switches/sec**  
+- **Memory → Available MBytes**  
+- **Memory → Pages/sec**  
+- **Paging File(_Total) → % Usage**  
+- **PhysicalDisk(_Total) → Avg. Disk sec/Read**  
+- **PhysicalDisk(_Total) → Avg. Disk sec/Write**  
+- **PhysicalDisk(_Total) → Current Disk Queue Length**  
+- **Network Interface(*) → Bytes Total/sec**  
 
 ### Capture & Analyze  
 1. **Start** the collector.  
