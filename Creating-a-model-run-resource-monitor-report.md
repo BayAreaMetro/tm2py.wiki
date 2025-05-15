@@ -14,75 +14,27 @@ This guide walks you through a three-phase approach—start lean, then expand—
 
 ---
 
-## 2. Phase 1: Pilot Core Metrics
+ Baseline Performance Counters
 
-### 2.1 Add Phase 1 Counters  
-Click **Add…** and select these six “must-have” counters:
+- **Processor(_Total) → % Processor Time** :contentReference[oaicite:0]{index=0}  
+- **System → Processor Queue Length** :contentReference[oaicite:1]{index=1}  
+- **System → Context Switches/sec** :contentReference[oaicite:2]{index=2}  
+- **Memory → Available MBytes** :contentReference[oaicite:3]{index=3}  
+- **Memory → Pages/sec** :contentReference[oaicite:4]{index=4}  
+- **Paging File(_Total) → % Usage** :contentReference[oaicite:5]{index=5}  
+- **PhysicalDisk(_Total) → Avg. Disk sec/Read** :contentReference[oaicite:6]{index=6}  
+- **PhysicalDisk(_Total) → Avg. Disk sec/Write** :contentReference[oaicite:7]{index=7}  
+- **PhysicalDisk(_Total) → Current Disk Queue Length** :contentReference[oaicite:8]{index=8}  
+- **Network Interface(*) → Bytes Total/sec** :contentReference[oaicite:9]{index=9}  
 
-- **Memory → Available MBytes**  
-- **Network Interface → Bytes Total/sec** *(your adapter)*  
-- **PhysicalDisk → Disk Read Bytes/sec → _Total**  
-- **PhysicalDisk → Disk Write Bytes/sec → _Total**  
-- **Process → % Processor Time → python**  
-- **Processor → % Processor Time → _Total**  
-
-### 2.2 Configure Log Settings  
-1. Click **Next**.  
-2. Under **Log format**, choose **Comma Separated (CSV)** (or **Binary (.blg)** if you prefer).  
-3. Set **Root directory** (e.g. `C:\PerfLogs\TravelModelMonitor`), click **Next → Finish**.  
-
-### 2.3 Run & Verify  
-1. Right-click **TravelModelMonitor** → **Start**.  
-2. Let it run 5–10 minutes.  
-3. Stop the set, then open **Reports → User Defined → TravelModelMonitor → Latest**.  
-4. Confirm the six core charts show expected variation.
-
----
-
-## 3. Phase 2: Add Additional Diagnostics
-
-### 3.1 Add Phase 2 Counters  
-Right-click **TravelModelMonitor** → **Properties** → **Performance Counters** → **Add…**, then:
-
-- **LogicalDisk → Current Disk Queue Length → _Total**  
-- **Memory → Page Faults/sec**  
-- **Network Interface → Packets Outbound Errors** *(your adapter)*  
-- **System → Context Switches/sec**  
-- **System → Processor Queue Length**  
-
-### 3.2 Restart & Verify  
-1. Apply changes and **Start** the collector again.  
-2. Run for another short span (10–15 minutes).  
-3. Check your report for disk queuing, paging, thread contention, and queuing signals.
-
----
-
-## 4. Phase 3: ETW Trace Providers
-
-### 4.1 Add Kernel-Mode Providers  
-In **Properties → Trace Data → Add…**, enable:
-
-- Microsoft-Windows-Kernel-Context  
-- Microsoft-Windows-Kernel-DPC  
-- Microsoft-Windows-Kernel-Disk  
-- Microsoft-Windows-Kernel-File  
-- Microsoft-Windows-Kernel-Interrupt  
-- Microsoft-Windows-Kernel-Memory  
-- Microsoft-Windows-Kernel-Network  
-- Microsoft-Windows-Kernel-Power  
-- Microsoft-Windows-Kernel-Process  
-- Microsoft-Windows-Kernel-Thread  
-
-*(Optionally add user-mode providers: `Microsoft-Windows-WinINet`, `Microsoft-Windows-WindowsHTTPAPI`, or `Python`.)*
-
-### 4.2 Capture & Analyze  
+### Capture & Analyze  
 1. **Start** the collector.  
 2. Run the full model or targeted repro.  
 3. Stop and open the `.etl` in Windows Performance Analyzer to correlate events with your PerfMon CSV/BLG.
 
 ---
 
-## 5. Schedule Auto-Start & Auto-Stop
+## Optional Schedule Auto-Start & Auto-Stop
 
 1. In **Data Collector Sets → User Defined**, right-click your set → **Properties**.  
 2. On **Schedule**, click **Add…** → set **Start date/time**.  
@@ -91,7 +43,7 @@ In **Properties → Trace Data → Add…**, enable:
 
 ---
 
-## 6. View & Export the Report
+##  View & Export the Report
 
 1. After collection, open **Performance Monitor** → **Reports → User Defined → TravelModelMonitor → Latest**.  
 2. For CSV runs, open directly in Excel or pandas; for BLG, convert via:
