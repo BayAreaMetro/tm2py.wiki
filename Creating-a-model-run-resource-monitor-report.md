@@ -1,6 +1,6 @@
-# Model run Monitoring with Windows Performance Monitor
+# Model Run Monitoring with Windows Performance Monitor
 
-This guide shows you how to collect a model run's worth of CPU, memory, disk, and network metrics using Windows Performance Monitor (PerfMon) and export a shareable report.
+This guide shows you how to collect a full model run’s worth of CPU, memory, disk, and network metrics (plus kernel, paging, and process-level diagnostics) using Windows Performance Monitor (PerfMon) and export a shareable report.
 
 ---
 
@@ -9,83 +9,144 @@ This guide shows you how to collect a model run's worth of CPU, memory, disk, an
 1. Press **Win + R**, type `perfmon`, and press **Enter**.  
 2. In the left pane, expand **Data Collector Sets → User Defined**.  
 3. Right-click **User Defined** → **New → Data Collector Set**.  
-4. Name it, e.g. `4-Day System Monitor`, choose **Create manually (Advanced)**, click **Next**.  
+4. Name it (e.g. `TravelModelMonitor`), choose **Create manually (Advanced)**, click **Next**.  
 5. Check **Performance counter**, click **Next**.
 
 ---
 
 ## 2. Add Performance Counters
 
-1. Click **Add…** and choose the counters you need:  
-   - **Processor → % Processor Time → \_Total** (or per-core instances)  
+1. Click **Add…** and select the following counters:
+
+   ### CPU & Kernel  
+   - **Processor → % Processor Time → _Total**  
+   - **Processor → % Privileged Time → _Total**  
+   - **System → Processor Queue Length**  
+   - **Processor → % DPC Time → _Total**  
+   - **Processor → % Interrupt Time → _Total**  
+   - **System → Context Switches/sec**  
+
+   ### Memory & Paging  
    - **Memory → Available MBytes**  
-   - **PhysicalDisk → Disk Read Bytes/sec**, **Disk Write Bytes/sec**, optionally **% Disk Time**  
-   - **Network Interface → Bytes Total/sec** (select your active adapter)  
-2. Set **Sample interval** (e.g. `15 seconds` or `60 seconds`), click **OK → Next**.
+   - **Memory → Page Faults/sec**  
+   - **Memory → Pages/sec**  
+   - **Paging File → % Usage → _Total**  
+
+   ### Disk I/O Depth & Latency  
+   - **PhysicalDisk → Disk Read Bytes/sec → _Total**  
+   - **PhysicalDisk → Disk Write Bytes/sec → _Total**  
+   - **LogicalDisk → Current Disk Queue Length → _Total**  
+   - **LogicalDisk → Avg. Disk Queue Length → _Total**  
+   - **PhysicalDisk → % Disk Time → _Total**  
+   - **PhysicalDisk → Avg. Disk sec/Transfer → _Total**  
+
+   ### Network Health  
+   - **Network Interface → Bytes Total/sec → (your adapter)**  
+   - **Network Interface → Output Queue Length → (your adapter)**  
+   - **Network Interface → Packets Outbound Errors → (your adapter)**  
+   - **Network Interface → Packets Received Errors → (your adapter)**  
+
+   ### Process-Level Diagnostics  
+   *(Add a Data Collector for your model process, e.g. `python.exe`)*  
+   - **Process → % Processor Time → python**  
+   - **Process → Private Bytes → python**  
+   - **Process → Working Set → python**  
+   - **Process → Thread Count → python**  
+   - **Process → Handle Count → python**  
+   - **Process → IO Data Bytes/sec → python**  
+
+   ### Capacity & Safety Nets  
+   - **LogicalDisk → % Free Space → (drive)**  
+   - **System → System Calls/sec**
+
+2. Set **Sample interval** (e.g. `30 seconds` or `60 seconds`), click **OK → Next**.
 
 ---
 
 ## 3. Configure Log Settings
 
 1. Choose **Log format**:  
-   - **CSV** for easy Excel import  
-   - **Binary (.blg)** for deeper analysis with PAL, Relog, etc.  
-2. Select a **root directory**, e.g. `C:\PerfLogs\4DayMonitor`, click **Next → Finish**.
+   - **CSV** for Excel-friendly output  
+   - **Binary (.blg)** for PAL/Relog analysis  
+2. Select a **root directory**, e.g. `C:\PerfLogs\TravelModelMonitor`, click **Next → Finish**.
 
 ---
 
 ## 4. Schedule Auto-Start & Auto-Stop
 
-1. Under **User Defined**, find your new set, right-click → **Properties**.  
+1. Under **User Defined**, find your collector set, right-click → **Properties**.  
 2. On the **Schedule** tab, click **Add…** → set **Start date/time** (e.g. today at 9 AM).  
-3. On the **Stop Condition** tab, check **Overall duration**, enter **4 days**.  
+3. On the **Stop Condition** tab, check **Overall duration**, enter your model run length (e.g. `4 days`).  
 4. Click **OK**.
 
-> Now PerfMon will start at your scheduled time and stop automatically after four days.
+> PerfMon will now start at the scheduled time and stop automatically after the configured duration.
 
 ---
 
 ## 5. Start Collection
 
 - **Manual Start:** Right-click your collector set → **Start**.  
-- **Scheduled Start:** Let the schedule trigger it at your configured time.
+- **Scheduled Start:** Let the schedule trigger it.
 
 ---
 
 ## 6. View & Export the Report
 
-1. After the 4-day collection finishes, open **Performance Monitor**.  
-2. In the left pane, expand **Reports → User Defined → 4-Day System Monitor → Latest**.  
-3. Select **Report** to see time-series charts and tables.
+1. After collection completes, open **Performance Monitor**.  
+2. In the left pane, expand **Reports → User Defined → TravelModelMonitor → Latest**.  
+3. Select **Report** to view charts and tables.
 
 ### Export Options
 
-- **HTML/MHT**: Click the menu (☰) → **Save As…** → choose `.htm` or `.mht`.  
-- **Copy to Office**: Select the table/chart, press **Ctrl +C**, paste into Word/Excel.  
+- **HTML/MHT**: Click ☰ → **Save As…** → choose `.htm` or `.mht`.  
+- **Copy to Office**: Select a chart/table, press **Ctrl + C**, paste into Word/Excel.  
 - **Print to PDF**: **File → Print** → choose **Microsoft Print to PDF**.
 
 ---
 
 ## Optional: Command-Line Collection with `logman`
 
-You can script everything via PowerShell or Command Prompt:
+Script everything in PowerShell or CMD:
 
 ```powershell
 # 1. Create the counter set
-logman create counter "4DayLog" `
-  -o "C:\PerfLogs\4DayLog" `
+logman create counter "TravelModelLog" `
+  -o "C:\PerfLogs\TravelModelLog" `
   -f csv `
   -si 60 `
   -c "\Processor(_Total)\% Processor Time" `
+     "\Processor(_Total)\% Privileged Time" `
+     "\System\Processor Queue Length" `
+     "\Processor(_Total)\% DPC Time" `
+     "\Processor(_Total)\% Interrupt Time" `
+     "\System\Context Switches/sec" `
      "\Memory\Available MBytes" `
+     "\Memory\Page Faults/sec" `
+     "\Memory\Pages/sec" `
+     "\Paging File(_Total)\% Usage" `
      "\PhysicalDisk(_Total)\Disk Read Bytes/sec" `
      "\PhysicalDisk(_Total)\Disk Write Bytes/sec" `
-     "\Network Interface(*)\Bytes Total/sec"
+     "\LogicalDisk(_Total)\Current Disk Queue Length" `
+     "\LogicalDisk(_Total)\Avg. Disk Queue Length" `
+     "\PhysicalDisk(_Total)\% Disk Time" `
+     "\PhysicalDisk(_Total)\Avg. Disk sec/Transfer" `
+     "\Network Interface(*)\Bytes Total/sec" `
+     "\Network Interface(*)\Output Queue Length" `
+     "\Network Interface(*)\Packets Outbound Errors" `
+     "\Network Interface(*)\Packets Received Errors" `
+     "\Process(python)\% Processor Time" `
+     "\Process(python)\Private Bytes" `
+     "\Process(python)\Working Set" `
+     "\Process(python)\Thread Count" `
+     "\Process(python)\Handle Count" `
+     "\Process(python)\IO Data Bytes/sec" `
+     "\LogicalDisk(C:)\% Free Space" `
+     "\System\System Calls/sec"
 
 # 2. Start collection
-logman start "4DayLog"
+logman start "TravelModelLog"
 
-# ...wait 4 days...
+# ...wait for your model run...
 
 # 3. Stop collection
-logman stop "4DayLog"
+logman stop "TravelModelLog"
