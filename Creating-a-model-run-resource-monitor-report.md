@@ -1,6 +1,6 @@
-# Model Run Monitoring with Windows Performance Monitor
+# Model Run Monitoring with Windows Performance Monitor (Phased Testing)
 
-This guide shows you how to collect a full model run’s worth of CPU, memory, disk, and network metrics (plus kernel, paging, and process-level diagnostics) using Windows Performance Monitor (PerfMon) and export a shareable report.
+This guide walks you through a three-phase approach—start lean, then expand—to collect CPU, memory, disk, network, and trace-level metrics for your travel model runs. Adjust intervals and duration as needed.
 
 ---
 
@@ -14,181 +14,87 @@ This guide shows you how to collect a full model run’s worth of CPU, memory, d
 
 ---
 
-## 2. Add Performance Counters
+## 2. Phase 1: Pilot Core Metrics
 
-1. Click **Add…** and select the following counters:
+### 2.1 Add Phase 1 Counters  
+Click **Add…** and select these six “must-have” counters:
 
-   **CPU & Kernel**  
-   - Processor → % DPC Time → _Total  
-   - Processor → % Interrupt Time → _Total  
-   - Processor → % Processor Time → _Total  
-   - Processor → % Privileged Time → _Total  
-   - System → Context Switches/sec  
-   - System → Processor Queue Length  
+- **Memory → Available MBytes**  
+- **Network Interface → Bytes Total/sec** *(your adapter)*  
+- **PhysicalDisk → Disk Read Bytes/sec → _Total**  
+- **PhysicalDisk → Disk Write Bytes/sec → _Total**  
+- **Process → % Processor Time → python**  
+- **Processor → % Processor Time → _Total**  
 
-   **Memory & Paging**  
-   - Memory → Available MBytes  
-   - Memory → Page Faults/sec  
-   - Memory → Pages/sec  
-   - Paging File → % Usage → _Total  
+### 2.2 Configure Log Settings  
+1. Click **Next**.  
+2. Under **Log format**, choose **Comma Separated (CSV)** (or **Binary (.blg)** if you prefer).  
+3. Set **Root directory** (e.g. `C:\PerfLogs\TravelModelMonitor`), click **Next → Finish**.  
 
-   **Disk I/O**  
-   - LogicalDisk → Avg. Disk Queue Length → _Total  
-   - LogicalDisk → Current Disk Queue Length → _Total  
-   - PhysicalDisk → % Disk Time → _Total  
-   - PhysicalDisk → Avg. Disk sec/Transfer → _Total  
-   - PhysicalDisk → Disk Read Bytes/sec → _Total  
-   - PhysicalDisk → Disk Write Bytes/sec → _Total  
-
-   **Network**  
-   - Network Interface → Bytes Total/sec → *(your adapter)*  
-   - Network Interface → Output Queue Length → *(your adapter)*  
-   - Network Interface → Packets Outbound Errors → *(your adapter)*  
-   - Network Interface → Packets Received Errors → *(your adapter)*  
-
-   **Process-Level (e.g. `python.exe`)**  
-   - Process → % Processor Time → python  
-   - Process → Handle Count → python  
-   - Process → IO Data Bytes/sec → python  
-   - Process → Private Bytes → python  
-   - Process → Thread Count → python  
-   - Process → Working Set → python  
-
-   **Safety Nets**  
-   - LogicalDisk → % Free Space → (drive)  
-   - System → System Calls/sec  
-
-2. **Trace Data (ETW Providers)**  
-   Switch to the **Trace Data** tab and click **Add…**, then pick these providers:
-
-   - Microsoft-Windows-Kernel-Context  
-   - Microsoft-Windows-Kernel-DPC  
-   - Microsoft-Windows-Kernel-Disk  
-   - Microsoft-Windows-Kernel-File  
-   - Microsoft-Windows-Kernel-Interrupt  
-   - Microsoft-Windows-Kernel-Memory  
-   - Microsoft-Windows-Kernel-Network  
-   - Microsoft-Windows-Kernel-Power  
-   - Microsoft-Windows-Kernel-Process  
-   - Microsoft-Windows-Kernel-Thread  
-
-   *(Optionally add user-mode providers like `Microsoft-Windows-WinINet`, `Microsoft-Windows-WindowsHTTPAPI`, or the `Python` ETW provider.)*  
-
-3. Set your **Sample interval** to 30 seconds, click **OK → Next** to continue.  
+### 2.3 Run & Verify  
+1. Right-click **TravelModelMonitor** → **Start**.  
+2. Let it run 5–10 minutes.  
+3. Stop the set, then open **Reports → User Defined → TravelModelMonitor → Latest**.  
+4. Confirm the six core charts show expected variation.
 
 ---
 
-## 3. Configure Log Settings
+## 3. Phase 2: Add Additional Diagnostics
 
-1. Choose **Log format**:  
-   - **CSV** for Excel-friendly output  
-   - **Binary (.blg)** for PAL/Relog analysis  
-2. Select a **root directory**, e.g. `C:\PerfLogs\TravelModelMonitor`, click **Next → Finish**.
+### 3.1 Add Phase 2 Counters  
+Right-click **TravelModelMonitor** → **Properties** → **Performance Counters** → **Add…**, then:
+
+- **LogicalDisk → Current Disk Queue Length → _Total**  
+- **Memory → Page Faults/sec**  
+- **Network Interface → Packets Outbound Errors** *(your adapter)*  
+- **System → Context Switches/sec**  
+- **System → Processor Queue Length**  
+
+### 3.2 Restart & Verify  
+1. Apply changes and **Start** the collector again.  
+2. Run for another short span (10–15 minutes).  
+3. Check your report for disk queuing, paging, thread contention, and queuing signals.
 
 ---
 
-## 4. Schedule Auto-Start & Auto-Stop
+## 4. Phase 3: ETW Trace Providers
 
-1. Under **User Defined**, find your collector set, right-click → **Properties**.  
-2. On the **Schedule** tab, click **Add…** → set **Start date/time** (e.g. today at 9 AM).  
-3. On the **Stop Condition** tab, check **Overall duration**, enter your model run length (e.g. `4 days`).  
+### 4.1 Add Kernel-Mode Providers  
+In **Properties → Trace Data → Add…**, enable:
+
+- Microsoft-Windows-Kernel-Context  
+- Microsoft-Windows-Kernel-DPC  
+- Microsoft-Windows-Kernel-Disk  
+- Microsoft-Windows-Kernel-File  
+- Microsoft-Windows-Kernel-Interrupt  
+- Microsoft-Windows-Kernel-Memory  
+- Microsoft-Windows-Kernel-Network  
+- Microsoft-Windows-Kernel-Power  
+- Microsoft-Windows-Kernel-Process  
+- Microsoft-Windows-Kernel-Thread  
+
+*(Optionally add user-mode providers: `Microsoft-Windows-WinINet`, `Microsoft-Windows-WindowsHTTPAPI`, or `Python`.)*
+
+### 4.2 Capture & Analyze  
+1. **Start** the collector.  
+2. Run the full model or targeted repro.  
+3. Stop and open the `.etl` in Windows Performance Analyzer to correlate events with your PerfMon CSV/BLG.
+
+---
+
+## 5. Schedule Auto-Start & Auto-Stop
+
+1. In **Data Collector Sets → User Defined**, right-click your set → **Properties**.  
+2. On **Schedule**, click **Add…** → set **Start date/time**.  
+3. On **Stop Condition**, check **Overall duration** → enter run length (e.g. `4 days`).  
 4. Click **OK**.
-
-> PerfMon will now start at the scheduled time and stop automatically after the configured duration.
-
----
-
-## 5. Start Collection
-
-- **Manual Start:** Right-click your collector set → **Start**.  
-- **Scheduled Start:** Let the schedule trigger it.
 
 ---
 
 ## 6. View & Export the Report
 
-1. After collection completes, open **Performance Monitor**.  
-2. In the left pane, expand **Reports → User Defined → TravelModelMonitor → Latest**.  
-3. Select **Report** to view charts and tables.
+1. After collection, open **Performance Monitor** → **Reports → User Defined → TravelModelMonitor → Latest**.  
+2. For CSV runs, open directly in Excel or pandas; for BLG, convert via:
 
-### Export Options
-
-- **HTML/MHT**: Click ☰ → **Save As…** → choose `.htm` or `.mht`.  
-- **Copy to Office**: Select a chart/table, press **Ctrl + C**, paste into Word/Excel.  
-- **Print to PDF**: **File → Print** → choose **Microsoft Print to PDF**.
-
----
-
-
-
-## 7. Verifying Your Data Collector Set
-
-Once you’ve started your collector, use these checks to confirm it’s capturing exactly what you expect:
-
-1. **Check “Status” in PerfMon**  
-   - In the left pane, expand **Data Collector Sets → User Defined**.  
-   - Find your set (e.g. `TravelModelMonitor`), and make sure its icon shows a green ▶️ (running).  
-   - Right-click → **Status** to see “Running” with start time and sample interval countdown.
-
-2. **View Live Data in the Performance Monitor Pane**  
-   - Click **Performance Monitor** in the left tree.  
-   - Click the green ➕ toolbar button and add a few of your key counters (e.g. `% Processor Time`, `Available MBytes`, `Disk Read Bytes/sec`).  
-   - Verify you see real-time traces advancing. If they’re locked at zero or flat, your set may not include the right instance or your sample interval is too long.
-
-3. **Inspect the Output Folder**  
-   - Navigate to your log directory (e.g. `C:\PerfLogs\TravelModelMonitor`).  
-   - Confirm a `.blg` or `.csv` file is being created and its size is growing over time.  
-   - Open the latest CSV in a text editor or Excel—ensure you see timestamp rows and your chosen counter columns.
-
-
-
-## Optional: Command-Line Collection with `logman`
-
-Script everything in PowerShell or CMD:
-
-```powershell
-# 1. Create the counter set
-logman create counter "TravelModelLog" `
-  -o "C:\PerfLogs\TravelModelLog" `
-  -f csv `
-  -si 60 `
-  -c "\Processor(_Total)\% Processor Time" `
-     "\Processor(_Total)\% Privileged Time" `
-     "\System\Processor Queue Length" `
-     "\Processor(_Total)\% DPC Time" `
-     "\Processor(_Total)\% Interrupt Time" `
-     "\System\Context Switches/sec" `
-     "\Memory\Available MBytes" `
-     "\Memory\Page Faults/sec" `
-     "\Memory\Pages/sec" `
-     "\Paging File(_Total)\% Usage" `
-     "\PhysicalDisk(_Total)\Disk Read Bytes/sec" `
-     "\PhysicalDisk(_Total)\Disk Write Bytes/sec" `
-     "\LogicalDisk(_Total)\Current Disk Queue Length" `
-     "\LogicalDisk(_Total)\Avg. Disk Queue Length" `
-     "\PhysicalDisk(_Total)\% Disk Time" `
-     "\PhysicalDisk(_Total)\Avg. Disk sec/Transfer" `
-     "\Network Interface(*)\Bytes Total/sec" `
-     "\Network Interface(*)\Output Queue Length" `
-     "\Network Interface(*)\Packets Outbound Errors" `
-     "\Network Interface(*)\Packets Received Errors" `
-     "\Process(python)\% Processor Time" `
-     "\Process(python)\Private Bytes" `
-     "\Process(python)\Working Set" `
-     "\Process(python)\Thread Count" `
-     "\Process(python)\Handle Count" `
-     "\Process(python)\IO Data Bytes/sec" `
-     "\LogicalDisk(C:)\% Free Space" `
-     "\System\System Calls/sec"
-
-# 2. Start collection
-logman start "TravelModelLog"
-
-# ...wait for your model run...
-
-# 3. Stop collection
-logman stop "TravelModelLog"
-
-4. **Use `logman` to Query Running Sets**  
    ```powershell
-   logman query
+   relog "C:\PerfLogs\TravelModelMonitor\TravelModelMonitor.blg" -f CSV -o "...\TravelModelMonitor.csv"
