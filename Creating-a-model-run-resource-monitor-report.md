@@ -1,6 +1,6 @@
-# 4-Day System Monitoring with Windows Performance Monitor
+# Model run Monitoring with Windows Performance Monitor
 
-This guide shows you how to collect four days’ worth of CPU, memory, disk, and network metrics using Windows Performance Monitor (PerfMon) and export a shareable report.
+This guide shows you how to collect a model run's worth of CPU, memory, disk, and network metrics using Windows Performance Monitor (PerfMon) and export a shareable report.
 
 ---
 
