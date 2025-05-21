@@ -13,18 +13,31 @@
 
 ---
 
- ## Baseline Performance Counters
+ ##  Performance Counters
+- **Processor(_Total)**
+  - `\Processor(_Total)\% Processor Time`
+  - `\Processor(_Total)\% Privileged Time`
+  - `\Processor(_Total)\% DPC Time`
+  - `\Processor(_Total)\% Interrupt Time`
 
-- **Processor(_Total) → % Processor Time**  
-- **System → Processor Queue Length**  
-- **System → Context Switches/sec**  
-- **Memory → Available MBytes**  
-- **Memory → Pages/sec**  
-- **Paging File(_Total) → % Usage**  
-- **PhysicalDisk(_Total) → Avg. Disk sec/Read**  
-- **PhysicalDisk(_Total) → Avg. Disk sec/Write**  
-- **PhysicalDisk(_Total) → Current Disk Queue Length**  
-- **Network Interface(*) → Bytes Total/sec**  
+- **System**
+  - `\System\Processor Queue Length`
+  - `\System\Context Switches/sec`
+
+- **Memory**
+  - `\Memory\% Committed Bytes In Use`
+  - `\Memory\Available MBytes`
+  - `\Memory\Pages/sec`
+
+- **Disk (Total)**
+  - `\PhysicalDisk(_Total)\% Disk Time`
+  - `\PhysicalDisk(_Total)\Avg. Disk sec/Read`
+  - `\PhysicalDisk(_Total)\Avg. Disk sec/Write`
+  - `\PhysicalDisk(_Total)\Current Disk Queue Length`
+
+- **Network (specified interface or all via wildcard)**
+  - `\Network Interface($NetworkInterfaceName)\Bytes Total/sec`
+
 
 ### Capture & Analyze  
 1. **Start** the collector.  
